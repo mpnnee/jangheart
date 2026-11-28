@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>짱여사님 심장 관리</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #F1F5F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- 모바일 앱 컨테이너 -->
+  <div class="max-w-md mx-auto min-h-screen bg-slate-50 pb-24 shadow-sm flex flex-col relative">
+
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl leading-none">❤️‍🩹</span>
+          <h1 class="text-lg font-bold tracking-tight text-slate-900">짱여사님 심장 관리</h1>
+        </div>
+        <button id="btn-go-today" onclick="goToToday()"
+          class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition">
+          오늘
+        </button>
+      </div>
+
+      <!-- 날짜 선택 바 -->
+      <div id="header-date-bar" class="flex items-center justify-between bg-slate-50 rounded-2xl p-1 border border-slate-200/80">
+        <button onclick="changeSelectedDate(-1)"
+          class="flex items-center gap-0.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:shadow-xs active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>이전날</span>
+        </button>
+        <div id="header-date-text" class="text-sm font-bold text-slate-800 text-center"></div>
+        <button onclick="changeSelectedDate(1)"
+          class="flex items-center gap-0.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white hover:shadow-xs active:scale-95 transition">
+          <span>다음날</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 콘텐츠 -->
+    <main id="main-content" class="flex-1 px-4 pt-4 space-y-4 overflow-x-hidden"></main>
+
+    <!-- 하단 고정 네비게이션 바 -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-safe shadow-[0_-4px_12px_rgba(15,23,42,0.04)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-2 rounded-xl transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">오늘 복약</span>
+        </button>
+        <button onclick="switchTab('meds')" id="nav-meds" class="flex flex-col items-center justify-center py-2 rounded-xl transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+          <span class="text-[11px] font-semibold">약 관리</span>
+        </button>
+        <button onclick="switchTab('hospital')" id="nav-hospital" class="flex flex-col items-center justify-center py-2 rounded-xl transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span class="text-[11px] font-semibold">병원 기록</span>
+        </button>
+        <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center py-2 rounded-xl transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-semibold">기록 보기</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 공용 모달 -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div id="modal-container" class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5"></div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap toast-anim"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 상수 및 유틸리티
+    // =========================================================================
+    const STORAGE_KEY = 'angina_care_app_data_v1';
+
+    const SYMPTOM_CHIPS = [
+      '가슴 답답함',
+      '흉통(가슴 통증)',
+      '숨참',
+      '두근거림',
+      '어지러움',
+      '식은땀',
+      '피로감'
+    ];
+
+    const MED_CATEGORIES = {
+      '위장약': 'bg-amber-50 text-amber-700 border-amber-200',
+      '변비약': 'bg-purple-50 text-purple-700 border-purple-200',
+      '영양제': 'bg-teal-50 text-teal-700 border-teal-200',
+      '기타':   'bg-slate-100 text-slate-700 border-slate-200'
+    };
+
+    function formatDateYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayStr() {
+      return formatDateYMD(new Date());
+    }
+
+    function parseYMD(ymdStr) {
+      const parts = String(ymdStr).split('-').map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function addDays(ymdStr, offset) {
+      const d = parseYMD(ymdStr);
+      d.setDate(d.getDate() + offset);
+      return formatDateYMD(d);
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+		let hours = now.getHours();
+		const minutes = String(now.getMinutes()).padStart(2, '0');
+		const ampm = hours >= 12 ? '오후' : '오전';
+		hours = hours % 12 || 12; // 0시와 12시를 12로 표시
+
+		return `${ampm} ${hours}:${minutes}`;
+    }
+
+    function formatKoreanDate(ymdStr) {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const d = parseYMD(ymdStr);
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function generateId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    // =========================================================================
+    // 2. 데이터 로드 / 마이그레이션 / 저장 (try/catch 안전 처리)
+    // =========================================================================
+    function createInitialData() {
+      const today = getTodayStr();
+      return {
+        dailyLogs: {},
+        medications: [
+          {
+            id: 'seed_med_1',
+            name: '위장약',
+            category: '위장약',
+            isOngoing: false,
+            startDate: today,
+            endDate: addDays(today, 14),
+            memo: '식후 30분 복용 (예시)'
+          },
+          {
+            id: 'seed_med_2',
+            name: '변비약',
+            category: '변비약',
+            isOngoing: true,
+            startDate: today,
+            endDate: '',
+            memo: '필요시 자기 전 복용 (예시)'
+          },
+          {
+            id: 'seed_med_3',
+            name: '오메가3 영양제',
+            category: '영양제',
+            isOngoing: true,
+            startDate: today,
+            endDate: '',
+            memo: '아침 식후 1알 (예시)'
+          }
+        ],
+        hospitalRecords: []
+      };
+    }
+
+    function normalizeLog(rawLog) {
+      const log = (rawLog && typeof rawLog === 'object') ? rawLog : {};
+      const angina = (log.angina && typeof log.angina === 'object')
+        ? { morning: log.angina.morning || null, evening: log.angina.evening || null }
+        : { morning: null, evening: null };
+      const extraChecks = (log.extraChecks && typeof log.extraChecks === 'object') ? log.extraChecks : {};
+      const symptoms = Array.isArray(log.symptoms) ? log.symptoms : [];
+      let adhocMemos = Array.isArray(log.adhocMemos) ? log.adhocMemos : [];
+
+      // 기존 단일 문자열 adhocMemo가 있으면 배열로 안전하게 마이그레이션
+      if (typeof log.adhocMemo === 'string' && log.adhocMemo.trim() !== '') {
+        adhocMemos.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          time: '--:--',
+          text: log.adhocMemo.trim()
+        });
+      }
+
+      return { angina, extraChecks, adhocMemos, symptoms };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = createInitialData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') {
+          return createInitialData();
+        }
+        const normalizedLogs = {};
+        if (parsed.dailyLogs && typeof parsed.dailyLogs === 'object') {
+          Object.keys(parsed.dailyLogs).forEach(dateKey => {
+            normalizedLogs[dateKey] = normalizeLog(parsed.dailyLogs[dateKey]);
+          });
+        }
+        return {
+          dailyLogs: normalizedLogs,
+          medications: Array.isArray(parsed.medications) ? parsed.medications : [],
+          hospitalRecords: Array.isArray(parsed.hospitalRecords) ? parsed.hospitalRecords : []
+        };
+      } catch (err) {
+        console.error('데이터 로드 오류:', err);
+        return createInitialData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (err) {
+        console.error('데이터 저장 오류:', err);
+        showToast('저장에 실패했습니다. 저장 공간을 확인해 주세요.', true);
+      }
+    }
+
+    function getDailyLog(ymdStr, createIfMissing) {
+      if (!appData.dailyLogs[ymdStr]) {
+        const empty = {
+          angina: { morning: null, evening: null },
+          extraChecks: {},
+          adhocMemos: [],
+          symptoms: []
+        };
+        if (createIfMissing) {
+          appData.dailyLogs[ymdStr] = empty;
+        }
+        return empty;
+      }
+      appData.dailyLogs[ymdStr] = normalizeLog(appData.dailyLogs[ymdStr]);
+      return appData.dailyLogs[ymdStr];
+    }
+
+    // =========================================================================
+    // 3. 앱 상태 및 공통 UI (토스트 / 모달)
+    // =========================================================================
+    let appData = loadData();
+    let currentTab = 'home';
+    let selectedDate = getTodayStr();
+    let historySelectedDate = selectedDate;
+    let calendarYear = parseYMD(selectedDate).getFullYear();
+    let calendarMonth = parseYMD(selectedDate).getMonth();
+
+    let selectedSymptomChips = [];
+    let editingMedId = null;
+    let hospitalFormType = 'schedule';
+    let toastTimer = null;
+
+    function showToast(message, isError) {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      inner.textContent = message;
+      inner.className = `px-4 py-2.5 rounded-full text-sm font-medium shadow-lg whitespace-nowrap toast-anim ${
+        isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-container').innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    function showConfirmModal(title, message, confirmText, onConfirm) {
+      window._pendingConfirm = onConfirm;
+      openModal(`
+        <h3 class="text-lg font-bold text-slate-900 mb-2">${escapeHtml(title)}</h3>
+        <p class="text-sm text-slate-600 leading-relaxed mb-5">${escapeHtml(message)}</p>
+        <div class="flex gap-2">
+          <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition">취소</button>
+          <button onclick="runPendingConfirm()" class="flex-1 py-3 rounded-2xl bg-rose-500 text-white font-semibold text-sm hover:bg-rose-600 transition">${escapeHtml(confirmText)}</button>
+        </div>
+      `);
+    }
+
+    function runPendingConfirm() {
+      const fn = window._pendingConfirm;
+      window._pendingConfirm = null;
+      closeModal();
+      if (typeof fn === 'function') fn();
+    }
+
+    // =========================================================================
+    // 4. 헤더 및 네비게이션
+    // =========================================================================
+    function updateHeader() {
+      const today = getTodayStr();
+      const dateText = document.getElementById('header-date-text');
+      const btnToday = document.getElementById('btn-go-today');
+      const dateBar = document.getElementById('header-date-bar');
+
+      dateText.textContent = formatKoreanDate(selectedDate);
+
+      if (selectedDate !== today) {
+        btnToday.classList.remove('hidden');
+      } else {
+        btnToday.classList.add('hidden');
+      }
+
+      if (currentTab === 'home') {
+        dateBar.classList.remove('hidden');
+      } else {
+        dateBar.classList.add('hidden');
+      }
+    }
+
+    function updateNavStyles() {
+      ['home', 'meds', 'hospital', 'history'].forEach(tab => {
+        const el = document.getElementById(`nav-${tab}`);
+        if (tab === currentTab) {
+          el.classList.add('text-rose-600', 'bg-rose-50');
+          el.classList.remove('text-slate-400');
+        } else {
+          el.classList.remove('text-rose-600', 'bg-rose-50');
+          el.classList.add('text-slate-400');
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      if (tab === 'history') {
+        const d = parseYMD(historySelectedDate);
+        calendarYear = d.getFullYear();
+        calendarMonth = d.getMonth();
+      }
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSelectedDate(offset) {
+      selectedDate = addDays(selectedDate, offset);
+      selectedSymptomChips = [];
+      renderApp();
+    }
+
+    function goToToday() {
+      selectedDate = getTodayStr();
+      historySelectedDate = selectedDate;
+      const d = parseYMD(selectedDate);
+      calendarYear = d.getFullYear();
+      calendarMonth = d.getMonth();
+      selectedSymptomChips = [];
+      renderApp();
+      showToast('오늘 날짜로 이동했습니다.');
+    }
+
+    function renderApp() {
+      updateHeader();
+      updateNavStyles();
+      const main = document.getElementById('main-content');
+      if (currentTab === 'home') {
+        main.innerHTML = renderHomeTab();
+      } else if (currentTab === 'meds') {
+        main.innerHTML = renderMedsTab();
+      } else if (currentTab === 'hospital') {
+        main.innerHTML = renderHospitalTab();
+      } else if (currentTab === 'history') {
+        main.innerHTML = renderHistoryTab();
+      }
+    }
+
+    // =========================================================================
+    // 5. 탭 1: 오늘 복약 (Home)
+    // =========================================================================
+    function getActiveMedsForDate(ymdStr) {
+      const log = getDailyLog(ymdStr, false);
+      return appData.medications.filter(med => {
+        if (log.extraChecks[med.id]) return true;
+        if (med.isOngoing) {
+          return !med.startDate || ymdStr >= med.startDate;
+        }
+        const afterStart = !med.startDate || ymdStr >= med.startDate;
+        const beforeEnd = !med.endDate || ymdStr <= med.endDate;
+        return afterStart && beforeEnd;
+      });
+    }
+
+    function renderHomeTab() {
+      const log = getDailyLog(selectedDate, false);
+      const morning = log.angina.morning;
+      const evening = log.angina.evening;
+      const activeMeds = getActiveMedsForDate(selectedDate);
+
+      let badgeText = '미복용';
+      let badgeCls = 'bg-rose-50 text-rose-700 border-rose-200';
+      if (morning && evening) {
+        badgeText = '아침·저녁 완료';
+        badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      } else if (morning || evening) {
+        badgeText = morning ? '아침 완료 · 저녁 미복용' : '아침 미복용 · 저녁 완료';
+        badgeCls = 'bg-amber-50 text-amber-700 border-amber-200';
+      }
+
+      return `
+        <!-- 1. 협심증 필수 약 -->
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              협심증 필수 약
+            </h2>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeCls}">${badgeText}</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="handleAnginaClick('morning')"
+              class="flex flex-col items-center justify-center p-4 min-h-[136px] rounded-2xl border-2 transition active:scale-[0.98] ${
+                morning
+                  ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                  : 'bg-slate-50 border-slate-200 hover:border-rose-300 text-slate-800'
+              }">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center mb-2 ${
+                morning ? 'bg-emerald-500 text-white' : 'bg-amber-100 text-amber-600'
+              }">
+                ${morning
+                  ? '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                  : '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>'
+                }
+              </div>
+              <div class="text-base font-bold mb-1">아침 약</div>
+              ${morning
+                ? `<div class="text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-200">복용 완료 · ${morning}</div>`
+                : '<div class="text-xs text-slate-500">눌러서 복용 체크</div>'
+              }
+            </button>
+
+            <button onclick="handleAnginaClick('evening')"
+              class="flex flex-col items-center justify-center p-4 min-h-[136px] rounded-2xl border-2 transition active:scale-[0.98] ${
+                evening
+                  ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                  : 'bg-slate-50 border-slate-200 hover:border-rose-300 text-slate-800'
+              }">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center mb-2 ${
+                evening ? 'bg-emerald-500 text-white' : 'bg-indigo-100 text-indigo-600'
+              }">
+                ${evening
+                  ? '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                  : '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>'
+                }
+              </div>
+              <div class="text-base font-bold mb-1">저녁 약</div>
+              ${evening
+                ? `<div class="text-xs font-bold text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-200">복용 완료 · ${evening}</div>`
+                : '<div class="text-xs text-slate-500">눌러서 복용 체크</div>'
+              }
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. 추가 약 · 영양제 체크 -->
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+              추가 약 · 영양제
+            </h2>
+            <button onclick="switchTab('meds')" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg hover:bg-blue-100 transition">
+              + 약 관리
+            </button>
+          </div>
+
+          ${activeMeds.length === 0 ? `
+            <div class="text-center py-5 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
+              이 날짜에 복용할 추가 약이 없습니다.
+            </div>
+          ` : `
+            <div class="space-y-2">
+              ${activeMeds.map(med => {
+                const checkedTime = log.extraChecks[med.id];
+                const catCls = MED_CATEGORIES[med.category] || MED_CATEGORIES['기타'];
+                const period = med.isOngoing ? '상시 복용' : `${med.startDate || ''} ~ ${med.endDate || ''}`;
+                return `
+                  <div onclick="toggleExtraMed('${med.id}')"
+                    class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
+                      checkedTime ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200/80 hover:bg-slate-100/70'
+                    }">
+                    <div class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
+                      checkedTime ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-300'
+                    }">
+                      ${checkedTime ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center flex-wrap gap-1.5 mb-0.5">
+                        <span class="text-sm font-bold ${checkedTime ? 'text-emerald-900 line-through' : 'text-slate-800'}">${escapeHtml(med.name)}</span>
+                        <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded border ${catCls}">${escapeHtml(med.category)}</span>
+                      </div>
+                      <div class="text-xs text-slate-500">${escapeHtml(period)}${med.memo ? ` · ${escapeHtml(med.memo)}` : ''}</div>
+                    </div>
+                    ${checkedTime ? `<span class="text-xs font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-emerald-200 shrink-0">${checkedTime}</span>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+
+          <!-- 3. 기타 복용 메모 (목록형) -->
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <label for="adhoc-memo-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              기타 복용 메모
+            </label>
+            <div class="flex gap-2">
+              <input id="adhoc-memo-input" type="text"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();saveAdhocMemo();}"
+                placeholder="일회성 진통제, 소화제 등 자유롭게 메모"
+                class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              <button onclick="saveAdhocMemo()"
+                class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-95 transition shrink-0">
+                저장
+              </button>
+            </div>
+
+            ${log.adhocMemos.length > 0 ? `
+              <div id="adhoc-memo-list" class="mt-3 space-y-2">
+                ${log.adhocMemos.map(item => `
+                  <div class="flex items-center justify-between gap-2 bg-amber-50/70 border border-amber-200/70 rounded-xl px-3 py-2 text-sm">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-xs font-bold text-amber-700 bg-white px-2 py-0.5 rounded-md border border-amber-200 shrink-0">${escapeHtml(item.time)}</span>
+                      <span class="text-slate-800 break-words">${escapeHtml(item.text)}</span>
+                    </div>
+                    <button onclick="deleteAdhocMemo(${item.id})"
+                      class="text-xs font-semibold text-rose-500 hover:text-rose-700 px-1.5 py-1 rounded-lg hover:bg-white shrink-0">
+                      삭제
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<div id="adhoc-memo-list"></div>'}
+          </div>
+        </section>
+
+        <!-- 4. 증상 체크 & 메모 -->
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              증상 체크 & 메모
+            </h2>
+            <span class="text-xs text-slate-400">복수 선택 가능</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-3">
+            ${SYMPTOM_CHIPS.map(chip => {
+              const active = selectedSymptomChips.includes(chip);
+              return `
+                <button type="button" onclick="toggleSymptomChip('${chip}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                    active ? 'bg-rose-500 text-white border-rose-500 shadow-xs' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }">
+                  ${chip}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <textarea id="symptom-memo-input" rows="2"
+            placeholder="증상 지속 시간, 상황 등을 메모해 두세요 (선택)"
+            class="w-full px-3.5 py-2.5 text-sm rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400 resize-none mb-2.5"></textarea>
+          <button onclick="addSymptomRecord()"
+            class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition active:scale-[0.99]">
+            증상 기록
+          </button>
+
+          ${log.symptoms.length > 0 ? `
+            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
+              ${log.symptoms.map(sym => `
+                <div class="p-3 rounded-2xl bg-rose-50/60 border border-rose-200/70 flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                      <span class="text-xs font-bold text-rose-700 bg-white px-2 py-0.5 rounded-md border border-rose-200">${escapeHtml(sym.time)}</span>
+                      ${(sym.tags || []).map(t => `<span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800">${escapeHtml(t)}</span>`).join('')}
+                    </div>
+                    ${sym.memo ? `<p class="text-sm text-slate-700 break-words">${escapeHtml(sym.memo)}</p>` : ''}
+                  </div>
+                  <button onclick="deleteSymptomRecord('${sym.id}')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 px-1.5 py-1 rounded-lg hover:bg-white shrink-0">
+                    삭제
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+
+
+
+    function handleAnginaClick(slot) {
+      const log = getDailyLog(selectedDate, true);
+      const currentVal = log.angina[slot];
+      const label = slot === 'morning' ? '아침 약' : '저녁 약';
+
+      if (!currentVal) {
+        const nowTime = getCurrentTimeStr();
+        log.angina[slot] = nowTime;
+        saveData();
+        renderApp();
+        showToast(`${label} 복용 완료 (${nowTime})`);
+      } else {
+        // 기존 저장된 시간 분리 (이상한 값이 들어있어도 안전하게 보정)
+        let ampm = slot === 'morning' ? '오전' : '오후';
+        let hour = slot === 'morning' ? 8 : 8;
+        let minute = 0;
+
+        if (currentVal.includes('오전') || currentVal.includes('오후')) {
+          const parts = currentVal.split(' ');
+          ampm = parts[0];
+          const [h, m] = (parts[1] || '').split(':').map(Number);
+          if (h >= 1 && h <= 12) hour = h;
+          if (m >= 0 && m <= 59) minute = m;
+        } else if (currentVal.includes(':')) {
+          const [h, m] = currentVal.split(':').map(Number);
+          if (h >= 0 && h <= 23) {
+            ampm = h >= 12 ? '오후' : '오전';
+            hour = h % 12 || 12;
+          }
+          if (m >= 0 && m <= 59) minute = m;
+        }
+
+        window._editAnginaAmPm = ampm;
+
+        const hourOptions = Array.from({ length: 12 }, (_, i) => i + 1)
+          .map(h => `<option value="${h}" ${h === hour ? 'selected' : ''}>${h}시</option>`).join('');
+        const minOptions = Array.from({ length: 60 }, (_, i) => i)
+          .map(m => `<option value="${m}" ${m === minute ? 'selected' : ''}>${String(m).padStart(2, '0')}분</option>`).join('');
+
+        openModal(`
+          <h3 class="text-lg font-bold text-slate-900 mb-1">${label} 복용 시간 수정</h3>
+          <p class="text-xs text-slate-500 mb-4">복용 시각을 바꾸거나 체크를 취소할 수 있습니다.</p>
+          <div class="flex items-center gap-2 p-1.5 rounded-2xl border border-slate-200 bg-slate-50 mb-4 focus-within:ring-2 focus-within:ring-emerald-400 focus-within:bg-white transition">
+            <div class="flex bg-slate-200/70 p-1 rounded-xl shrink-0">
+              <button type="button" id="btn-ampm-am" onclick="selectAnginaAmPm('오전')"
+                class="px-3 py-1.5 rounded-lg text-sm font-bold transition ${ampm === '오전' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">
+                오전
+              </button>
+              <button type="button" id="btn-ampm-pm" onclick="selectAnginaAmPm('오후')"
+                class="px-3 py-1.5 rounded-lg text-sm font-bold transition ${ampm === '오후' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">
+                오후
+              </button>
+            </div>
+            <div class="flex-1 flex items-center justify-center gap-1 min-w-0">
+              <select id="edit-angina-hour" class="py-1.5 px-1 text-base font-bold text-slate-900 bg-transparent focus:outline-none cursor-pointer">
+                ${hourOptions}
+              </select>
+              <span class="text-slate-400 font-bold">:</span>
+              <select id="edit-angina-min" class="py-1.5 px-1 text-base font-bold text-slate-900 bg-transparent focus:outline-none cursor-pointer">
+                ${minOptions}
+              </select>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button onclick="saveAnginaTime('${slot}')" class="w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-600 transition">시간 저장</button>
+            <button onclick="cancelAnginaCheck('${slot}')" class="w-full py-3 rounded-2xl bg-rose-50 text-rose-600 font-semibold text-sm hover:bg-rose-100 transition">복용 완료 취소</button>
+            <button onclick="closeModal()" class="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-semibold text-sm">닫기</button>
+          </div>
+        `);
+      }
+    }
+
+    function selectAnginaAmPm(val) {
+      window._editAnginaAmPm = val;
+      const amBtn = document.getElementById('btn-ampm-am');
+      const pmBtn = document.getElementById('btn-ampm-pm');
+      if (!amBtn || !pmBtn) return;
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-sm font-bold transition bg-white text-slate-900 shadow-xs';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-sm font-bold transition text-slate-500';
+      amBtn.className = val === '오전' ? activeCls : inactiveCls;
+      pmBtn.className = val === '오후' ? activeCls : inactiveCls;
+    }
+
+    function saveAnginaTime(slot) {
+      const ampm = window._editAnginaAmPm || '오전';
+      const hour = document.getElementById('edit-angina-hour').value;
+      const min = String(document.getElementById('edit-angina-min').value).padStart(2, '0');
+      const newTime = `${ampm} ${hour}:${min}`;
+
+      const log = getDailyLog(selectedDate, true);
+      log.angina[slot] = newTime;
+      saveData();
+      closeModal();
+      renderApp();
+      showToast(`복용 시각이 ${newTime}으로 수정되었습니다.`);
+    }
+
+
+
+    function cancelAnginaCheck(slot) {
+      const log = getDailyLog(selectedDate, true);
+      log.angina[slot] = null;
+      saveData();
+      closeModal();
+      renderApp();
+      showToast('복용 체크가 취소되었습니다.');
+    }
+
+    function toggleExtraMed(medId) {
+      const log = getDailyLog(selectedDate, true);
+      if (log.extraChecks[medId]) {
+        delete log.extraChecks[medId];
+        showToast('복용 체크가 해제되었습니다.');
+      } else {
+        const nowTime = getCurrentTimeStr();
+        log.extraChecks[medId] = nowTime;
+        showToast(`복용 완료 (${nowTime})`);
+      }
+      saveData();
+      renderApp();
+    }
+
+    function saveAdhocMemo() {
+      const input = document.getElementById('adhoc-memo-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) {
+        showToast('메모 내용을 입력해 주세요.', true);
+        return;
+      }
+      const log = getDailyLog(selectedDate, true);
+      log.adhocMemos.push({
+        id: Date.now(),
+        time: getCurrentTimeStr(),
+        text: text
+      });
+      input.value = '';
+      saveData();
+      renderApp();
+      showToast('기타 복용 메모가 저장되었습니다.');
+    }
+
+    function deleteAdhocMemo(memoId) {
+      const log = getDailyLog(selectedDate, false);
+      if (!log || !Array.isArray(log.adhocMemos)) return;
+      log.adhocMemos = log.adhocMemos.filter(item => item.id !== memoId);
+      saveData();
+      renderApp();
+      showToast('메모가 삭제되었습니다.');
+    }
+
+    function toggleSymptomChip(chip) {
+      if (selectedSymptomChips.includes(chip)) {
+        selectedSymptomChips = selectedSymptomChips.filter(c => c !== chip);
+      } else {
+        selectedSymptomChips.push(chip);
+      }
+      const memoEl = document.getElementById('symptom-memo-input');
+      const savedMemo = memoEl ? memoEl.value : '';
+      renderApp();
+      const restored = document.getElementById('symptom-memo-input');
+      if (restored) restored.value = savedMemo;
+    }
+
+    function addSymptomRecord() {
+      const memoEl = document.getElementById('symptom-memo-input');
+      const memo = memoEl ? memoEl.value.trim() : '';
+      if (selectedSymptomChips.length === 0 && !memo) {
+        showToast('증상을 선택하거나 메모를 입력해 주세요.', true);
+        return;
+      }
+      const log = getDailyLog(selectedDate, true);
+      log.symptoms.unshift({
+        id: generateId('sym'),
+        time: getCurrentTimeStr(),
+        tags: [...selectedSymptomChips],
+        memo: memo
+      });
+      selectedSymptomChips = [];
+      saveData();
+      renderApp();
+      showToast('증상이 기록되었습니다.');
+    }
+
+    function deleteSymptomRecord(symId) {
+      const log = getDailyLog(selectedDate, true);
+      log.symptoms = log.symptoms.filter(s => s.id !== symId);
+      saveData();
+      renderApp();
+      showToast('증상 기록이 삭제되었습니다.');
+    }
+
+    // =========================================================================
+    // 6. 탭 2: 약 관리 (Meds)
+    // =========================================================================
+    function renderMedsTab() {
+      const today = getTodayStr();
+      const target = editingMedId ? appData.medications.find(m => m.id === editingMedId) : null;
+      const dName = target ? target.name : '';
+      const dCat = target ? target.category : '위장약';
+      const dOngoing = target ? target.isOngoing : false;
+      const dStart = target ? (target.startDate || today) : today;
+      const dEnd = target ? (target.endDate || '') : addDays(today, 14);
+      const dMemo = target ? target.memo : '';
+
+      return `
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900">${target ? '약 정보 수정' : '추가 약 · 영양제 등록'}</h2>
+            ${target ? '<button onclick="cancelEditMed()" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">취소</button>' : ''}
+          </div>
+
+          <form onsubmit="submitMedForm(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">약 이름 *</label>
+              <input id="med-name" type="text" required value="${escapeHtml(dName)}" placeholder="예: 위장약, 변비약, 오메가3"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">분류</label>
+              <div class="grid grid-cols-4 gap-2">
+                ${Object.keys(MED_CATEGORIES).map(cat => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="med-category" value="${cat}" ${dCat === cat ? 'checked' : ''} class="peer sr-only" />
+                    <div class="text-center py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                      ${cat}
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="med-ongoing" type="checkbox" ${dOngoing ? 'checked' : ''} onchange="toggleMedPeriodBox()" class="w-4 h-4 accent-teal-600" />
+              <span class="text-sm font-semibold text-slate-700">상시 복용 (종료일 없음)</span>
+            </label>
+
+            <div id="med-period-box" class="grid grid-cols-2 gap-2 ${dOngoing ? 'opacity-40 pointer-events-none' : ''}">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">시작일</label>
+                <input id="med-start" type="date" value="${dStart}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">종료일</label>
+                <input id="med-end" type="date" value="${dEnd}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">메모 (선택)</label>
+              <input id="med-memo" type="text" value="${escapeHtml(dMemo)}" placeholder="예: 식후 30분 복용"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-400" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition">
+              ${target ? '수정 저장' : '약 추가하기'}
+            </button>
+          </form>
+        </section>
+
+        <section class="space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-700 px-1">등록된 약 목록 (${appData.medications.length})</h3>
+          ${appData.medications.length === 0 ? `
+            <div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-200/80">등록된 약이 없습니다.</div>
+          ` : appData.medications.map(med => {
+            const catCls = MED_CATEGORIES[med.category] || MED_CATEGORIES['기타'];
+            const period = med.isOngoing ? '상시 복용' : `${med.startDate || ''} ~ ${med.endDate || ''}`;
+            return `
+              <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="text-base font-bold text-slate-900">${escapeHtml(med.name)}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${catCls}">${escapeHtml(med.category)}</span>
+                </div>
+                <div class="text-xs text-slate-500 mb-3">${escapeHtml(period)}${med.memo ? ` · ${escapeHtml(med.memo)}` : ''}</div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button onclick="startEditMed('${med.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">수정</button>
+                  <button onclick="confirmDeleteMed('${med.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function toggleMedPeriodBox() {
+      const checked = document.getElementById('med-ongoing').checked;
+      const box = document.getElementById('med-period-box');
+      box.classList.toggle('opacity-40', checked);
+      box.classList.toggle('pointer-events-none', checked);
+    }
+
+    function submitMedForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('med-name').value.trim();
+      const catEl = document.querySelector('input[name="med-category"]:checked');
+      const category = catEl ? catEl.value : '기타';
+      const isOngoing = document.getElementById('med-ongoing').checked;
+      const startDate = document.getElementById('med-start').value;
+      const endDate = document.getElementById('med-end').value;
+      const memo = document.getElementById('med-memo').value.trim();
+
+      if (!name) return;
+      if (!isOngoing && startDate && endDate && endDate < startDate) {
+        showToast('종료일은 시작일보다 빠를 수 없습니다.', true);
+        return;
+      }
+
+      if (editingMedId) {
+        const idx = appData.medications.findIndex(m => m.id === editingMedId);
+        if (idx !== -1) {
+          appData.medications[idx] = {
+            ...appData.medications[idx],
+            name, category, isOngoing,
+            startDate: isOngoing ? '' : startDate,
+            endDate: isOngoing ? '' : endDate,
+            memo
+          };
+        }
+        editingMedId = null;
+        showToast('약 정보가 수정되었습니다.');
+      } else {
+        appData.medications.unshift({
+          id: generateId('med'),
+          name, category, isOngoing,
+          startDate: isOngoing ? '' : startDate,
+          endDate: isOngoing ? '' : endDate,
+          memo
+        });
+        showToast('새 약이 등록되었습니다.');
+      }
+
+      saveData();
+      renderApp();
+    }
+
+    function startEditMed(medId) {
+      editingMedId = medId;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditMed() {
+      editingMedId = null;
+      renderApp();
+    }
+
+    function confirmDeleteMed(medId) {
+      const med = appData.medications.find(m => m.id === medId);
+      if (!med) return;
+      showConfirmModal('약 삭제', `'${med.name}'을(를) 삭제할까요?`, '삭제', () => {
+        appData.medications = appData.medications.filter(m => m.id !== medId);
+        if (editingMedId === medId) editingMedId = null;
+        saveData();
+        renderApp();
+        showToast('약이 삭제되었습니다.');
+      });
+    }
+
+    // =========================================================================
+    // 7. 탭 3: 병원 기록 (Hospital)
+    // =========================================================================
+    function getDDayInfo(ymdStr) {
+      const diff = Math.round((parseYMD(ymdStr) - parseYMD(getTodayStr())) / 86400000);
+      if (diff === 0) return { text: '오늘', cls: 'bg-rose-500 text-white' };
+      if (diff > 0) return { text: `D-${diff}`, cls: 'bg-blue-600 text-white' };
+      return { text: `D+${Math.abs(diff)}`, cls: 'bg-slate-200 text-slate-600' };
+    }
+
+    function renderHospitalTab() {
+      const today = getTodayStr();
+      const schedules = appData.hospitalRecords
+        .filter(r => r.type === 'schedule')
+        .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+      const visits = appData.hospitalRecords
+        .filter(r => r.type === 'visit')
+        .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+
+      return `
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
+          <h2 class="text-base font-bold text-slate-900 mb-3">병원 일정 · 방문 추가</h2>
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl mb-3.5">
+            <button type="button" onclick="setHospitalFormType('schedule')"
+              class="py-2 rounded-xl text-xs font-bold transition ${hospitalFormType === 'schedule' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500'}">
+              예정된 외래 일정
+            </button>
+            <button type="button" onclick="setHospitalFormType('visit')"
+              class="py-2 rounded-xl text-xs font-bold transition ${hospitalFormType === 'visit' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">
+              지난 병원 방문 기록
+            </button>
+          </div>
+
+          <form onsubmit="submitHospitalForm(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">날짜 *</label>
+                <input id="hosp-date" type="date" required value="${today}" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">시간 (선택)</label>
+                <input id="hosp-time" type="time" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">병원명 *</label>
+                <input id="hosp-name" type="text" required placeholder="예: 대학병원"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">진료과 (선택)</label>
+                <input id="hosp-dept" type="text" placeholder="예: 순환기내과"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">메모 (선택)</label>
+              <textarea id="hosp-memo" rows="2" placeholder="진료 내용, 처방 변경, 질문할 사항 등"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl text-white font-bold text-sm transition ${
+              hospitalFormType === 'schedule' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-slate-900 hover:bg-slate-800'
+            }">
+              ${hospitalFormType === 'schedule' ? '외래 일정 등록' : '방문 기록 저장'}
+            </button>
+          </form>
+        </section>
+
+        <!-- 예정된 외래 일정 -->
+        <section class="space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-800 px-1 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> 예정된 외래 일정 (${schedules.length})
+          </h3>
+          ${schedules.length === 0 ? `
+            <div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border border-slate-200/80">예정된 외래 일정이 없습니다.</div>
+          ` : schedules.map(item => {
+            const dday = getDDayInfo(item.date);
+            return `
+              <div class="bg-white rounded-2xl p-4 shadow-xs border border-blue-100">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full ${dday.cls}">${dday.text}</span>
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(item.hospital)}</span>
+                  ${item.department ? `<span class="text-xs text-slate-500">${escapeHtml(item.department)}</span>` : ''}
+                </div>
+                <div class="text-xs font-medium text-blue-700 mb-2">${formatKoreanDate(item.date)}${item.time ? ` · ${item.time}` : ''}</div>
+                ${item.memo ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl mb-3 whitespace-pre-wrap">${escapeHtml(item.memo)}</p>` : ''}
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button onclick="markScheduleVisited('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700">방문 완료로 이동</button>
+                  <button onclick="confirmDeleteHospital('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <!-- 지난 병원 방문 기록 -->
+        <section class="space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-800 px-1 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-slate-500"></span> 지난 병원 방문 기록 (${visits.length})
+          </h3>
+          ${visits.length === 0 ? `
+            <div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 border border-slate-200/80">저장된 방문 기록이 없습니다.</div>
+          ` : visits.map(item => `
+            <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs text-slate-400 mb-0.5">${formatKoreanDate(item.date)}${item.time ? ` · ${item.time}` : ''}</div>
+                  <div class="text-sm font-bold text-slate-900">
+                    ${escapeHtml(item.hospital)}
+                    ${item.department ? `<span class="text-xs font-normal text-slate-500 ml-1">${escapeHtml(item.department)}</span>` : ''}
+                  </div>
+                </div>
+                <button onclick="confirmDeleteHospital('${item.id}')" class="text-xs font-semibold text-rose-500 px-2 py-1 rounded-lg hover:bg-rose-50">삭제</button>
+              </div>
+              ${item.memo ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl mt-2 whitespace-pre-wrap">${escapeHtml(item.memo)}</p>` : ''}
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function setHospitalFormType(type) {
+      hospitalFormType = type;
+      renderApp();
+    }
+
+    function submitHospitalForm(e) {
+      e.preventDefault();
+      const date = document.getElementById('hosp-date').value;
+      const time = document.getElementById('hosp-time').value;
+      const hospital = document.getElementById('hosp-name').value.trim();
+      const department = document.getElementById('hosp-dept').value.trim();
+      const memo = document.getElementById('hosp-memo').value.trim();
+      if (!date || !hospital) return;
+
+      appData.hospitalRecords.push({
+        id: generateId('hosp'),
+        type: hospitalFormType,
+        date, time, hospital, department, memo
+      });
+      saveData();
+      renderApp();
+      showToast(hospitalFormType === 'schedule' ? '외래 일정이 등록되었습니다.' : '방문 기록이 저장되었습니다.');
+    }
+
+    function markScheduleVisited(id) {
+      const target = appData.hospitalRecords.find(r => r.id === id);
+      if (!target) return;
+      target.type = 'visit';
+      saveData();
+      renderApp();
+      showToast('지난 병원 방문 기록으로 이동했습니다.');
+    }
+
+    function confirmDeleteHospital(id) {
+      const target = appData.hospitalRecords.find(r => r.id === id);
+      if (!target) return;
+      showConfirmModal('병원 기록 삭제', `'${target.hospital}' (${target.date}) 기록을 삭제할까요?`, '삭제', () => {
+        appData.hospitalRecords = appData.hospitalRecords.filter(r => r.id !== id);
+        saveData();
+        renderApp();
+        showToast('기록이 삭제되었습니다.');
+      });
+    }
+
+    // =========================================================================
+    // 8. 탭 4: 기록 보기 (Calendar, Summary, Backup)
+    // =========================================================================
+    function renderHistoryTab() {
+      const today = getTodayStr();
+      const startWeekday = new Date(calendarYear, calendarMonth, 1).getDay();
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const hospitalDates = new Set(appData.hospitalRecords.map(r => r.date));
+
+      let cells = '';
+      for (let i = 0; i < startWeekday; i++) {
+        cells += '<div class="h-11"></div>';
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const log = appData.dailyLogs[ymd];
+        const m = log && log.angina && log.angina.morning;
+        const e = log && log.angina && log.angina.evening;
+        const hasSym = log && Array.isArray(log.symptoms) && log.symptoms.length > 0;
+        const hasHosp = hospitalDates.has(ymd);
+
+        let medDot = '';
+        if (m && e) medDot = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>';
+        else if (m || e) medDot = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>';
+
+        const symDot = hasSym ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : '';
+        const hospDot = hasHosp ? '<span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>' : '';
+
+        const isSel = ymd === historySelectedDate;
+        const isToday = ymd === today;
+
+        cells += `
+          <button onclick="selectHistoryDate('${ymd}')"
+            class="h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 transition ${
+              isSel ? 'bg-slate-900 text-white' : isToday ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold' : 'hover:bg-slate-100 text-slate-700'
+            }">
+            <span class="text-xs font-semibold leading-none">${day}</span>
+            <div class="flex items-center gap-0.5 h-1.5">${medDot}${symDot}${hospDot}</div>
+          </button>
+        `;
+      }
+
+      const selLog = getDailyLog(historySelectedDate, false);
+      const selHosp = appData.hospitalRecords.filter(r => r.date === historySelectedDate);
+      const extraEntries = Object.entries(selLog.extraChecks || {});
+
+      return `
+        <!-- 월간 캘린더 -->
+        <section class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-base font-bold text-slate-900">${calendarYear}년 ${calendarMonth + 1}월</h2>
+            <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 mb-1.5">
+            <div class="text-rose-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-400">토</div>
+          </div>
+          <div class="grid grid-cols-7 gap-1">${cells}</div>
+
+          <div class="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>아침+저녁</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>1회 복용</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>증상</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>병원</span>
+          </div>
+        </section>
+
+        <!-- 선택한 날짜 요약 -->
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-900">${formatKoreanDate(historySelectedDate)}</h3>
+            <button onclick="jumpToHomeDate('${historySelectedDate}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">수정</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl border ${selLog.angina.morning ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-500'}">
+              <div class="font-semibold">아침 약</div>
+              <div class="font-bold mt-0.5">${selLog.angina.morning ? `${selLog.angina.morning} 완료` : '미복용'}</div>
+            </div>
+            <div class="p-2.5 rounded-xl border ${selLog.angina.evening ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-500'}">
+              <div class="font-semibold">저녁 약</div>
+              <div class="font-bold mt-0.5">${selLog.angina.evening ? `${selLog.angina.evening} 완료` : '미복용'}</div>
+            </div>
+          </div>
+
+          ${(extraEntries.length > 0 || selLog.adhocMemos.length > 0) ? `
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-400">추가 약 · 기타 복용 메모</div>
+              ${extraEntries.map(([id, t]) => {
+                const med = appData.medications.find(m => m.id === id);
+                return `<div class="text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg flex justify-between"><span>${escapeHtml(med ? med.name : '추가 약')}</span><span class="font-semibold text-emerald-700">${t}</span></div>`;
+              }).join('')}
+              ${selLog.adhocMemos.map(m => `<div class="text-xs bg-amber-50/70 px-2.5 py-1.5 rounded-lg"><span class="font-bold text-amber-700 mr-1.5">${escapeHtml(m.time)}</span>${escapeHtml(m.text)}</div>`).join('')}
+            </div>
+          ` : ''}
+
+          ${selLog.symptoms.length > 0 ? `
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-400">증상 기록</div>
+              ${selLog.symptoms.map(s => `<div class="text-xs bg-rose-50/70 px-2.5 py-1.5 rounded-lg"><span class="font-bold text-rose-700 mr-1.5">${escapeHtml(s.time)}</span>${escapeHtml((s.tags || []).join(', '))}${s.memo ? ` - ${escapeHtml(s.memo)}` : ''}</div>`).join('')}
+            </div>
+          ` : ''}
+
+          ${selHosp.length > 0 ? `
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-400">병원 일정 · 방문</div>
+              ${selHosp.map(h => `<div class="text-xs bg-blue-50/70 px-2.5 py-1.5 rounded-lg"><span class="font-bold text-blue-700 mr-1">[${h.type === 'schedule' ? '예정' : '방문'}]</span>${escapeHtml(h.hospital)}${h.department ? ` (${escapeHtml(h.department)})` : ''}${h.memo ? ` - ${escapeHtml(h.memo)}` : ''}</div>`).join('')}
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- 진료용 요약 복사 & 백업 -->
+        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80 space-y-3">
+          <button onclick="copyDoctorSummary()"
+            class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+            진료용 요약 복사 (최근 14일)
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200">JSON 백업 저장</button>
+            <label class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs text-center cursor-pointer hover:bg-slate-200">
+              JSON 백업 복원
+              <input type="file" accept="application/json,.json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
+        </section>
+      `;
+    }
+
+    function changeCalendarMonth(offset) {
+      calendarMonth += offset;
+      if (calendarMonth < 0) { calendarMonth = 11; calendarYear -= 1; }
+      else if (calendarMonth > 11) { calendarMonth = 0; calendarYear += 1; }
+      renderApp();
+    }
+
+    function selectHistoryDate(ymd) {
+      historySelectedDate = ymd;
+      renderApp();
+    }
+
+    function jumpToHomeDate(ymd) {
+      selectedDate = ymd;
+      selectedSymptomChips = [];
+      currentTab = 'home';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 9. 진료용 요약 복사 & JSON 백업/복원
+    // =========================================================================
+    function buildDoctorSummary() {
+      const today = getTodayStr();
+      const startDate = addDays(today, -13);
+      let taken = 0;
+      const total = 28;
+      const symptoms = [];
+      const adhoc = [];
+
+      for (let i = 13; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const log = appData.dailyLogs[d] ? normalizeLog(appData.dailyLogs[d]) : null;
+        if (log) {
+          if (log.angina.morning) taken++;
+          if (log.angina.evening) taken++;
+          log.symptoms.forEach(s => {
+            symptoms.push(`- ${d} ${s.time} [${(s.tags || []).join(', ')}] ${s.memo || ''}`.trim());
+          });
+          log.adhocMemos.forEach(m => {
+            adhoc.push(`- ${d} ${m.time} ${m.text}`);
+          });
+        }
+      }
+
+      const recentHosp = appData.hospitalRecords
+        .filter(h => h.date >= startDate)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(h => `- ${h.date} [${h.type === 'schedule' ? '예정' : '방문'}] ${h.hospital}${h.department ? ` (${h.department})` : ''}${h.memo ? ` : ${h.memo}` : ''}`);
+
+      return [
+        '[협심증 복약 및 증상 요약]',
+        `기간: ${startDate} ~ ${today} (최근 14일)`,
+        '',
+        `1. 협심증 필수 약 복용률: ${taken}/${total}회 (${Math.round((taken / total) * 100)}%)`,
+        '',
+        '2. 증상 내역',
+        ...(symptoms.length ? symptoms : ['- 기록 없음']),
+        '',
+        '3. 기타 복용 메모',
+        ...(adhoc.length ? adhoc : ['- 기록 없음']),
+        '',
+        '4. 최근 병원 기록',
+        ...(recentHosp.length ? recentHosp : ['- 기록 없음'])
+      ].join('\n');
+    }
+
+    function copyDoctorSummary() {
+      const text = buildDoctorSummary();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('진료용 요약이 클립보드에 복사되었습니다.');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 아래 창에서 직접 복사해 주세요.', true);
+      }
+      document.body.removeChild(ta);
+
+      openModal(`
+        <h3 class="text-base font-bold text-slate-900 mb-2">진료용 요약 (최근 14일)</h3>
+        <textarea readonly rows="10" class="w-full p-3 text-xs bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 mb-3">${escapeHtml(text)}</textarea>
+        <button onclick="closeModal()" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm">확인</button>
+      `);
+    }
+
+    function exportBackupJson() {
+      try {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `협심증_복약관리_백업_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('백업 파일이 저장되었습니다.');
+      } catch (err) {
+        showToast('백업 파일 저장에 실패했습니다.', true);
+      }
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.dailyLogs) {
+            showToast('올바른 백업 파일이 아닙니다.', true);
+            return;
+          }
+          showConfirmModal('백업 복원', '현재 기록을 백업 파일 내용으로 덮어씌울까요?', '복원', () => {
+            appData = {
+              dailyLogs: parsed.dailyLogs || {},
+              medications: Array.isArray(parsed.medications) ? parsed.medications : [],
+              hospitalRecords: Array.isArray(parsed.hospitalRecords) ? parsed.hospitalRecords : []
+            };
+            saveData();
+            renderApp();
+            showToast('백업 데이터가 복원되었습니다.');
+          });
+        } catch (err) {
+          showToast('JSON 파일을 읽을 수 없습니다.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // 앱 초기 렌더링
+    renderApp();
+  </script>
+</body>
+</html>
