@@ -956,7 +956,7 @@
       const dMemo = target ? target.memo : '';
 
       return `
-        <section class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
+ 	     <section class="${target ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-200/70' : 'bg-white border-slate-200/80'} rounded-3xl p-5 shadow-xs border transition-colors">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-slate-900">${target ? '약 정보 수정' : '추가 약 · 영양제 등록'}</h2>
             ${target ? '<button onclick="cancelEditMed()" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">취소</button>' : ''}
