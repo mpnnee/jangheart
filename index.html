@@ -17,6 +17,8 @@
       }
     };
   </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     html, body {
       background-color: #F1F5F9;
@@ -283,14 +285,52 @@
       }
     }
 
+        // Firebase 초기화 및 비밀 경로 설정
+    const firebaseConfig = {
+      apiKey: "AIzaSyD4dOBKrs7p89BjZ9pMRj24OcHqqSaJLkk",
+      authDomain: "jangheart.firebaseapp.com",
+      databaseURL: "https://jangheart-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "jangheart",
+      storageBucket: "jangheart.firebasestorage.app",
+      messagingSenderId: "915842749413",
+      appId: "1:915842749413:web:badebe2b192160ddab950c",
+      measurementId: "G-7H7GS2P003"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const dbRef = firebase.database().ref('jangheart_secret_9821');
+
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        dbRef.set(appData).catch(err => console.error('Firebase 저장 오류:', err));
       } catch (err) {
         console.error('데이터 저장 오류:', err);
         showToast('저장에 실패했습니다. 저장 공간을 확인해 주세요.', true);
       }
     }
+
+    // 실시간 동기화 (엄마 폰 ↔ 내 폰/맥 자동 반영)
+    dbRef.on('value', (snapshot) => {
+      const val = snapshot.val();
+      if (!val) {
+        dbRef.set(appData);
+        return;
+      }
+      const normalizedLogs = {};
+      if (val.dailyLogs && typeof val.dailyLogs === 'object') {
+        Object.keys(val.dailyLogs).forEach(dateKey => {
+          normalizedLogs[dateKey] = normalizeLog(val.dailyLogs[dateKey]);
+        });
+      }
+      appData = {
+        dailyLogs: normalizedLogs,
+        medications: Array.isArray(val.medications) ? val.medications : [],
+        hospitalRecords: Array.isArray(val.hospitalRecords) ? val.hospitalRecords : []
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderApp();
+    });
+    //
 
     function getDailyLog(ymdStr, createIfMissing) {
       if (!appData.dailyLogs[ymdStr]) {
