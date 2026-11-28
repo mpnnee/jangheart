@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>짱여사님 심장 관리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
@@ -36,6 +38,31 @@
     .toast-anim {
       animation: fadeSlideUp 0.2s ease-out forwards;
     }
+
+	  //
+	    .grid > div {
+      min-width: 0;
+    }
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      display: block;
+      min-height: 44px;
+    }
+	//
+	    body {
+      padding-top: env(safe-area-inset-top);
+      touch-action: manipulation;
+    }
+    input, textarea, select {
+      font-size: 16px;
+    }
+	  
+	  //
   </style>
 </head>
 <body class="font-sans antialiased">
@@ -117,8 +144,9 @@
 
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden">
-    <div id="toast-inner" class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap toast-anim"></div>
+    <div id="toast-inner" class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium shadow-lg whitespace-nowrap"></div>
   </div>
+
 
   <script>
     // =========================================================================
